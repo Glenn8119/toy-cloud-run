@@ -1,0 +1,31 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      [
+        build,
+        -t,
+        'asia-east1-docker.pkg.dev/$PROJECT_ID/toy-repo/toy-api:$SHORT_SHA',
+        .
+      ]
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      [
+        push,
+        'asia-east1-docker.pkg.dev/$PROJECT_ID/toy-repo/toy-api:$SHORT_SHA'
+      ]
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - toy-api
+      - --image=asia-east1-docker.pkg.dev/$PROJECT_ID/toy-repo/toy-api:$SHORT_SHA
+      - --region=asia-east1
+      - --service-account=toy-run@$PROJECT_ID.iam.gserviceaccount.com
+      - --set-secrets=API_KEY=toy-api-key:latest
+      - --allow-unauthenticated
+
+options:
+  logging: CLOUD_LOGGING_ONLY
